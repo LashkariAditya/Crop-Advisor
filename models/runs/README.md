@@ -1,3 +1,3 @@
-# Archived training runs
+# Archived model cards
 
-These timestamped checkpoints and model cards preserve earlier training runs. The active checkpoints and cards stay directly under `models/`; the API reads those `*_latest` artifacts. Compare each archived checkpoint with its matching card before using it.
+Timestamped cards preserve metrics and configuration from earlier training runs. The active model artifacts and cards stay directly under `models/`; the API reads those `*_latest` artifacts. To avoid storing duplicate weights, this archive keeps cards only. Recreate a model with its documented training command and source data.

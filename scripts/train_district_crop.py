@@ -243,7 +243,6 @@ def main():
     card_path.write_text(json.dumps(card, indent=2), encoding="utf-8")
     runs = artifact.parent / "runs"; runs.mkdir(parents=True, exist_ok=True)
     stamp = datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
-    shutil.copy2(artifact, runs / f"district_crop_{stamp}.joblib")
     shutil.copy2(card_path, runs / f"district_crop_{stamp}_card.json")
     print(json.dumps({"artifact": str(artifact), "selected_model": selected_name,
                       "district_validation": {n: {k: grouped["result"]["validation_metrics"][n][k] for k in ("accuracy", "macro_f1", "balanced_accuracy")} for n in grouped["result"]["validation_metrics"]},

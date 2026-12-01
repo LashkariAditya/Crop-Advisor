@@ -86,7 +86,7 @@ python scripts/download_data.py --dataset india_district_crop_observed
 python scripts/train_district_crop.py
 ```
 
-It evaluates a randomized district-disjoint split and a chronological holdout (train through 2011, validation 2012–2013, test 2014–2015). Candidate selection uses validation macro-F1; test partitions are opened only for final reporting. Classes are selected from training labels only. The selected estimator is refit on grouped training plus validation rows and saved as `models/district_crop_latest.joblib`, with metrics and limitations in `models/district_crop_latest_card.json`. Predictions remain historical patterns, not farm-level recommendations or expert-reviewed suitability labels.
+It evaluates a seeded label-blind district-disjoint split and a chronological holdout (train through 2011, validation 2012–2013, test 2014–2015). Candidates are ranked by validation macro-F1, with a size-based tie-break among models within 0.01 of the best; test partitions are used only for final reporting. Classes are selected from training labels only. The selected estimator is refit on grouped training plus validation rows and saved as `models/district_crop_latest.joblib`, with metrics and limitations in `models/district_crop_latest_card.json`. Predictions remain historical patterns, not farm-level recommendations or expert-reviewed suitability labels.
 
 The soil-photo ResNet-18 experiment is separate and uses PyTorch transfer learning:
 
@@ -121,7 +121,7 @@ frontend/      React and Vite application
 licenses/      third-party license notes
 ml/            model implementations and evaluation metrics
 models/        selected model artifacts and model cards
-models/runs/   dated training checkpoints and their cards
+models/runs/   archived evaluation cards from earlier training runs
 paper/         manuscript draft and reproducibility guide
 reports/       generated evaluation summaries
 scripts/       data preparation, training, and evaluation commands
@@ -141,7 +141,7 @@ npm run build
 The project is configured for local use and has not been deployed publicly. After review and approval, the public-profile container can be previewed on loopback:
 
 ```powershell
-python scripts/download_data.py --dataset crop_recommendation_kaggle --dataset eurosat_rgb
+python scripts/download_data.py --dataset crop_recommendation_kaggle --dataset eurosat_rgb --dataset india_district_crop_observed
 python scripts/train_public.py
 cd frontend
 npm ci
