@@ -300,7 +300,14 @@ def main() -> int:
             parser.error("dataset(s) are disabled pending source/license review: "+", ".join(sorted(disabled)))
         entries=[by_name[name] for name in dict.fromkeys(args.selected)]
     downloaded_now = []
-    prior = {item["name"]: item for item in json.loads(MANIFEST.read_text(encoding="utf-8"))} if MANIFEST.exists() else {}
+    prior: dict[str, dict] = {}
+    legacy_records: list[dict] = []
+    if MANIFEST.exists():
+        for item in json.loads(MANIFEST.read_text(encoding="utf-8")):
+            if isinstance(item, dict) and item.get("name"):
+                prior[item["name"]] = item
+            else:
+                legacy_records.append(item)
     for entry in entries:
         if not entry.get("enabled", False):
             continue
@@ -309,7 +316,7 @@ def main() -> int:
             prior[result["name"]] = result
             downloaded_now.append(result)
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    MANIFEST.write_text(json.dumps(list(prior.values()), indent=2), encoding="utf-8")
+    MANIFEST.write_text(json.dumps([*prior.values(), *legacy_records], indent=2), encoding="utf-8")
     if downloaded_now:
         update_sources(downloaded_now)
     return 0

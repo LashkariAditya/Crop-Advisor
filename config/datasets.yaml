@@ -33,6 +33,15 @@ datasets:
     expected_files: [Crop_recommendation.csv]
     enabled: true
     manual_steps: The public Kaggle archive endpoint can be downloaded without credentials. Check the Kaggle source page and dataset metadata if access changes.
+  - name: india_district_crop_observed
+    url: https://raw.githubusercontent.com/priyanshupriyank04/india-district-crop-dataset/50bcbc77cf0f0a47ab7c71d4398d33527c8d3fc6/data/final/india_district_crop_dataset_compact.csv
+    source_page: https://github.com/priyanshupriyank04/india-district-crop-dataset/tree/50bcbc77cf0f0a47ab7c71d4398d33527c8d3fc6
+    type: file
+    license: CC BY 4.0 per upstream data card; derived from Government Open Data License India, SoilGrids CC BY 4.0, and NASA POWER public-domain data; preserve attribution
+    destination: data/raw/india_district_crop_observed
+    expected_files: [india_district_crop_dataset_compact.csv]
+    enabled: true
+    manual_steps: Download the pinned compact CSV; review the upstream data card and license; this is district-level observed crop adoption, not farm-level agronomic suitability.
   - name: crop_production_india_kaggle
     url: https://www.kaggle.com/api/v1/datasets/download/abhinand05/crop-production-in-india
     source_page: https://www.kaggle.com/datasets/abhinand05/crop-production-in-india

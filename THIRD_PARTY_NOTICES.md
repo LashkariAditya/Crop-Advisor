@@ -16,6 +16,12 @@ The public-preview image includes model artifacts trained from the following dat
 - Source imagery is Copernicus Sentinel-2 data. Follow the [Copernicus Sentinel Data Legal Notice](https://sentinel.esa.int/documents/247904/690755/Sentinel_Data_Legal_Notice).
 - The included classifier predicts the EuroSAT land-cover labels; it does not infer soil type or local land suitability.
 
+## India District Crop Dataset
+
+- Source: [India District Crop Dataset](https://github.com/priyanshupriyank04/india-district-crop-dataset), pinned to commit `50bcbc77cf0f0a47ab7c71d4398d33527c8d3fc6`.
+- The upstream data card reports CC BY 4.0 for the compiled dataset and identifies Government of India crop statistics, SoilGrids (CC BY 4.0), and NASA POWER (public domain) as source data. Retain those attributions and review the [data card](https://raw.githubusercontent.com/priyanshupriyank04/india-district-crop-dataset/50bcbc77cf0f0a47ab7c71d4398d33527c8d3fc6/docs/DATA_CARD.md) for source-specific terms.
+- This dataset trains only the historical dominant-crop-pattern model. Its district aggregates and labels do not describe individual farm suitability.
+
 ## Soil core image dataset
 
 - Source: [Hugging Face soil core sample image data](https://huggingface.co/datasets/grano1/core_sample_image_data), 3,604 labeled soil-core images.

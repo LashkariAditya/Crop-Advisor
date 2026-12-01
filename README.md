@@ -5,6 +5,7 @@
 ## What it does
 
 - Ranks crops from soil and climate measurements using a trained suitability model.
+- Offers a separate historical crop-pattern research endpoint trained on 34,903 district-season records; it does not replace the suitability model or prescribe crops.
 - Retrieves available weather and soil context for coordinates supplied by the user.
 - Shows sourced cultivation plans for rice and wheat, including rotation notes.
 - Estimates costs, revenue, profit, break-even yield, and sensitivity scenarios from user-entered assumptions. Values are shown in INR and can be calculated for acres or hectares.
@@ -56,6 +57,7 @@ The table summarizes the current recorded evaluations. These are dataset-specifi
 | Task | Recorded result | Interpretation |
 |---|---|---|
 | Crop suitability | 98.18% accuracy; 0.982 macro-F1 on a 330-row test split | Benchmark classification across 22 labels. The dataset description reports augmented source records. |
+| Historical dominant-crop patterns | 56.30% accuracy; 0.406 macro-F1 on 5,524 test rows from 98 districts | 32 classes, 15 inputs, and district-disjoint evaluation. Majority-class baseline accuracy is 31.30%. Historical planting behavior is not crop suitability; years overlap across partitions. |
 | Soil-photo classification | 89.01% accuracy; 0.854 macro-F1 with flip averaging | Exploratory result on a 182-image split that had already been evaluated without averaging. The underlying dataset is imbalanced and has non-commercial terms. |
 | Satellite land cover | 71.31% accuracy; 0.703 macro-F1 on the official EuroSAT test split | Land-cover classification only; this model does not identify soil type. |
 | Soil-core fractions | 69.46% accuracy; 0.555 macro-F1 on grouped borehole holdouts | Separate geotechnical task, not an agricultural soil classifier. |
@@ -77,6 +79,15 @@ python scripts/prepare_faostat_forecasts.py
 python scripts/train_all.py
 ```
 
+The separate district-observed crop-pattern experiment can be reproduced with:
+
+```powershell
+python scripts/download_data.py --dataset india_district_crop_observed
+python scripts/train_district_crop.py
+```
+
+It uses 34,270 rows from 1997–2015 after excluding classes with fewer than 100 records. Its saved model and evaluation card are `models/district_crop_latest.npz` and `models/district_crop_latest_card.json`. Because its labels are district-level dominant crops and the source has no phosphorus or potassium, use `/recommend/historical-crops` only for research context. Do not interpret model scores as calibrated probabilities or suitability.
+
 The soil-photo ResNet-18 experiment is separate and uses PyTorch transfer learning:
 
 ```powershell
@@ -92,6 +103,7 @@ The flip-averaging comparison reuses a previously scored test split and must be 
 |---|---|
 | `GET /health` | API status and available model artifacts |
 | `POST /analyze` | Image, location, area, and optional soil/climate measurements; returns available context and model outputs |
+| `POST /recommend/historical-crops` | Research-only ranking of historically dominant crops from district-level soil, climate, and season values |
 | `GET /plan/{crop}` | Sourced cultivation plan for a supported crop |
 | `GET /products/{crop}` | Demonstration product list; prices are mock values |
 | `POST /economics` | Profitability estimate using supplied costs, yield, and price assumptions |

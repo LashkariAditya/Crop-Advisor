@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio, io, json, os
 import math
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -47,6 +47,18 @@ class EconomicsRequest(BaseModel):
 class ForecastRequest(BaseModel):
     features: dict[str,float]
 
+class HistoricalCropRequest(BaseModel):
+    season: Literal["Autumn", "Kharif", "Rabi", "Summer", "Whole Year", "Winter"]
+    soil_total_n_g_kg_0_30cm: float = Field(ge=0, le=20)
+    soil_ph_h2o_0_30cm: float = Field(ge=0, le=14)
+    soil_soc_g_kg_0_30cm: float = Field(ge=0, le=100)
+    soil_cec_cmol_kg_0_30cm: float = Field(ge=0, le=100)
+    soil_clay_pct_0_30cm: float = Field(ge=0, le=100)
+    soil_sand_pct_0_30cm: float = Field(ge=0, le=100)
+    temp_mean_c: float = Field(ge=-30, le=60)
+    humidity_pct: float = Field(ge=0, le=100)
+    rainfall_mm: float = Field(ge=0, le=6000)
+
 class ComparisonOption(BaseModel):
     crop: str
     assumptions: dict[str,Any]
@@ -58,7 +70,27 @@ class EconomicsCompareRequest(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "ok", "public_release": PUBLIC_RELEASE, "crop_model_ready": (ROOT / "models" / "crop_latest.npz").exists(), "soil_model_ready": not PUBLIC_RELEASE and ((ROOT / "models" / "soil_transfer_latest.pt").exists() or (ROOT / "models" / "image_latest.npz").exists()), "soil_core_model_ready": (ROOT / "models" / "soil_core_latest.pt").exists(), "soil_model_note": "Disabled in public release pending commercial data rights; the source dataset is non-commercial." if PUBLIC_RELEASE else None, "landcover_model_ready": (ROOT / "models" / "landcover_latest.npz").exists(), "yield_model_ready": not PUBLIC_RELEASE and (ROOT / "models" / "yield_latest.npz").exists(), "price_model_ready": not PUBLIC_RELEASE and (ROOT / "models" / "price_latest.npz").exists(), "forecast_model_note": "National annual forecast models are omitted from the public build pending a separate data-rights and usefulness review." if PUBLIC_RELEASE else None, "note": "Research prototype. Predictions require local agronomic verification; no data are fabricated."}
+    return {"status": "ok", "public_release": PUBLIC_RELEASE, "crop_model_ready": (ROOT / "models" / "crop_latest.npz").exists(), "historical_crop_pattern_model_ready": (ROOT / "models" / "district_crop_latest.npz").exists(), "soil_model_ready": not PUBLIC_RELEASE and ((ROOT / "models" / "soil_transfer_latest.pt").exists() or (ROOT / "models" / "image_latest.npz").exists()), "soil_core_model_ready": (ROOT / "models" / "soil_core_latest.pt").exists(), "soil_model_note": "Disabled in public release pending commercial data rights; the source dataset is non-commercial." if PUBLIC_RELEASE else None, "landcover_model_ready": (ROOT / "models" / "landcover_latest.npz").exists(), "yield_model_ready": not PUBLIC_RELEASE and (ROOT / "models" / "yield_latest.npz").exists(), "price_model_ready": not PUBLIC_RELEASE and (ROOT / "models" / "price_latest.npz").exists(), "forecast_model_note": "National annual forecast models are omitted from the public build pending a separate data-rights and usefulness review." if PUBLIC_RELEASE else None, "note": "Research prototype. Predictions require local agronomic verification; no data are fabricated."}
+
+@app.post("/recommend/historical-crops")
+def recommend_historical_crops(req: HistoricalCropRequest):
+    """Rank historically observed dominant crops; this is not a suitability prescription."""
+    path = ROOT / "models" / "district_crop_latest.npz"
+    if not path.exists():
+        raise HTTPException(503, "Historical crop-pattern model is not installed. Download its reviewed dataset and train it first.")
+    features = req.model_dump(exclude={"season"})
+    features.update({f"season_{season}": float(season == req.season) for season in ("Autumn", "Kharif", "Rabi", "Summer", "Whole Year", "Winter")})
+    try:
+        from backend.services.model_inference import predict_crop
+        ranked = predict_crop(path, features)
+    except ValueError as exc:
+        raise HTTPException(422, str(exc)) from exc
+    return {
+        "task": "historical_dominant_crop_pattern",
+        "season": req.season,
+        "ranked_crops": [{"crop": item["crop"], "model_score": item["confidence"]} for item in ranked[:5]],
+        "warning": "Research-only pattern learned from district-level historical dominant crops (1997–2015). Scores are uncalibrated model outputs, not probabilities or suitability. Results reflect irrigation, markets, and policy as well as soil and climate; verify locally.",
+    }
 
 @app.get("/climate/history")
 def climate_history(latitude: float, longitude: float, start_date: str, end_date: str):

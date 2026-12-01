@@ -7,6 +7,29 @@ def test_health():
     body=TestClient(app).get('/health').json()
     assert body['status']=='ok'
     assert body['yield_model_ready'] and body['price_model_ready']
+    assert body['historical_crop_pattern_model_ready']
+
+def test_historical_crop_pattern_endpoint_is_separate_and_labeled():
+    payload={
+        'season':'Kharif',
+        'soil_total_n_g_kg_0_30cm':1.2,
+        'soil_ph_h2o_0_30cm':6.5,
+        'soil_soc_g_kg_0_30cm':8.0,
+        'soil_cec_cmol_kg_0_30cm':12.0,
+        'soil_clay_pct_0_30cm':30.0,
+        'soil_sand_pct_0_30cm':40.0,
+        'temp_mean_c':25.0,
+        'humidity_pct':70.0,
+        'rainfall_mm':800.0,
+    }
+    response=TestClient(app).post('/recommend/historical-crops',json=payload)
+    assert response.status_code==200
+    body=response.json()
+    assert body['task']=='historical_dominant_crop_pattern'
+    assert 1<=len(body['ranked_crops'])<=5
+    assert 'not probabilities or suitability' in body['warning']
+    assert 'model_score' in body['ranked_crops'][0]
+    assert 'confidence' not in body['ranked_crops'][0]
 
 def test_local_bundle_serves_ui_and_privacy_page():
     client=TestClient(app)
