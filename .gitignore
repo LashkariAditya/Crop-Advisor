@@ -8,6 +8,13 @@ frontend/dist/
 node_modules/
 dist/
 logs/
+data/processed/api_cache/
+presentation/.build/
+presentation/node_modules/
+presentation/build_cropadvisor_deck.mjs
+presentation/patch_economics.ps1
+presentation-validation.json
+presentation/~$*.pptx
 data/raw/**
 !data/raw/.gitkeep
 !data/raw/MANIFEST.json

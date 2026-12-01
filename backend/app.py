@@ -11,7 +11,6 @@ from fastapi.responses import FileResponse
 from PIL import Image, UnidentifiedImageError, ImageStat
 from pydantic import BaseModel, Field
 import numpy as np
-from backend.adapters.products import mock_products, sort_by_unit_price
 from backend.adapters.live_data import weather, weather_archive, soil, nasa_power, mandi_prices
 from backend.services.pack_math import cheapest_pack_mix
 from backend.services.economics import economics_report
@@ -219,7 +218,10 @@ def plan(crop: str):
 
 @app.get("/products/{crop}")
 def products(crop: str):
-    return {"crop": crop, "prices_are_live": False, "items": sort_by_unit_price(mock_products(crop)), "warning": "MOCK demonstration prices only; do not use for purchasing or economics."}
+    result = mandi_prices(filters={"Commodity": crop})
+    data = result.get("data", {}) if result.get("fetched") else {}
+    records = data.get("records", []) if isinstance(data, dict) else []
+    return {"crop": crop, "fetched": result.get("fetched", False), "source": result.get("source"), "records": records, "error": result.get("error"), "warning": "Official daily mandi observations. Check market, date, variety and units before using a quote."}
 
 @app.post("/products/quantity")
 def product_quantity(body: dict[str, Any]):

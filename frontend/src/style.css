@@ -3,3 +3,19 @@
 .cost-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 24px}.cost-grid>div{padding:10px 12px;border:1px solid #e8ece5;border-radius:8px;font-size:11px}.cost-grid span{display:block;text-transform:capitalize;color:#68766b;margin-bottom:6px}.cost-grid b{font-size:12px}@media(max-width:650px){.cost-grid{grid-template-columns:1fr}}
 .preview{width:160px;height:110px;object-fit:cover;border-radius:10px;border:1px solid #dfe6dc}
 .model-strip{display:flex;align-items:stretch;gap:8px;flex-wrap:wrap;margin:0 0 24px;padding:12px;background:#f1f5ed;border:1px solid #e0e8dc;border-radius:12px}.model-strip>div{min-width:110px;display:flex;flex-direction:column;justify-content:center;padding:0 10px}.model-strip b{font-size:11px;color:#304a38}.model-strip small{display:block;margin-top:4px;color:#77857a;font-size:9px}.model-strip>span{display:flex;flex-direction:column;justify-content:center;min-width:105px;padding:7px 10px;background:#fff;border:1px solid #e4e9e0;border-radius:9px;font-size:10px;color:#506153}.model-strip>span i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#91a095;margin-right:5px}.model-strip>span.model-ready i{background:#4d9d6a}.model-strip>span.model-ready{color:#285a3d}.model-strip>span.model-off{color:#786c55}.model-strip>span.model-off i{background:#c7a45b}.model-strip>p{flex-basis:100%;margin:2px 10px 0;color:#786c55;font-size:10px;line-height:1.5}@media(max-width:650px){.model-strip>div{min-width:100%;padding:4px 10px}.model-strip>span{flex:1;min-width:135px}}
+/* Results stay visually distinct and are brought into view after analysis. */
+.analysis-results{scroll-margin-top:24px;margin-top:28px;padding-top:24px;border-top:1px solid #e8ece4}
+.analysis-results>h2{font-size:22px;margin:7px 0 12px}
+.analysis-results>section{margin-top:24px}
+.analysis-detail-grid>section{padding:18px;background:#f8faf5;border:1px solid #e7ece2;border-radius:12px}
+.analysis-detail-grid>section h3,.analysis-results>section h3{margin:0 0 12px}
+.analysis-results .table-row{grid-template-columns:2fr 1fr}
+.analysis-results .metrics{margin:16px 0}
+.analysis-results>p:last-child{line-height:1.7;margin-top:18px}
+.analysis-next{margin-top:22px;padding:18px;background:#f2f6ef;border:1px solid #dfe9da;border-radius:12px}
+.analysis-next .inline{margin-top:12px;flex-wrap:wrap}
+.analysis-next .secondary{width:auto}
+.live-source{display:flex;align-items:center;justify-content:space-between;gap:20px;margin:18px 0;padding:16px 18px;background:#f2f6ef;border:1px solid #dfe8da;border-radius:12px;font-size:13px}
+.live-source p{margin:7px 0;color:#52675a}
+.live-source small{color:#718174;line-height:1.5}
+.live-source .secondary{width:auto;white-space:nowrap}
