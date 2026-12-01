@@ -68,6 +68,27 @@ def predict_crop(path: Path, features: dict[str, float]):
     with lock:
         return model.rank(vector)
 
+
+@lru_cache(maxsize=4)
+def _historical_crop_model(path: str, modified_ns: int):
+    import joblib
+    return joblib.load(path)
+
+
+def predict_historical_crop(path: Path, features: dict[str, float]):
+    """Run the selected historical-pattern estimator and return uncalibrated scores."""
+    bundle = _historical_crop_model(str(path.resolve()), path.stat().st_mtime_ns)
+    missing = [name for name in bundle["features"] if name not in features]
+    if missing:
+        raise ValueError("Missing trained feature values: " + ", ".join(missing))
+    vector = np.array([[float(features[name]) for name in bundle["features"]]], dtype=float)
+    if not np.isfinite(vector).all():
+        raise ValueError("Feature values must be finite.")
+    vector = (vector - bundle["mean"]) / (bundle["std"] + 1e-8)
+    probabilities = bundle["estimator"].predict_proba(vector)[0]
+    indexes = np.argsort(probabilities)[::-1][:5]
+    return [{"crop": bundle["classes"][i], "model_score": float(probabilities[i])} for i in indexes]
+
 def regression_prediction(path:Path,features:dict[str,float]):
     d=np.load(path,allow_pickle=False); names=d['features'].tolist()
     missing=[n for n in names if n not in features]

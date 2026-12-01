@@ -21,6 +21,7 @@ The public-preview image includes model artifacts trained from the following dat
 - Source: [India District Crop Dataset](https://github.com/priyanshupriyank04/india-district-crop-dataset), pinned to commit `50bcbc77cf0f0a47ab7c71d4398d33527c8d3fc6`.
 - The upstream data card reports CC BY 4.0 for the compiled dataset and identifies Government of India crop statistics, SoilGrids (CC BY 4.0), and NASA POWER (public domain) as source data. Retain those attributions and review the [data card](https://raw.githubusercontent.com/priyanshupriyank04/india-district-crop-dataset/50bcbc77cf0f0a47ab7c71d4398d33527c8d3fc6/docs/DATA_CARD.md) for source-specific terms.
 - This dataset trains only the historical dominant-crop-pattern model. Its district aggregates and labels do not describe individual farm suitability.
+- The model is distributed with source attribution; its scores are experimental and do not constitute agronomic advice.
 
 ## Soil core image dataset
 

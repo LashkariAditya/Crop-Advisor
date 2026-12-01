@@ -17,6 +17,8 @@ JOBS=[
         sys.executable,"scripts/train_image.py","--task","landcover","--data",
         "data/raw/eurosat_rgb/EuroSAT_RGB","--epochs","12","--augmentation-copies","2",
         "--image-size","32","--out","models/landcover_latest.npz"]),
+    ("historical district crop patterns",ROOT/"data/raw/india_district_crop_observed/india_district_crop_dataset_compact.csv",[
+        sys.executable,"scripts/train_district_crop.py"]),
 ]
 
 missing=[(name,source) for name,source,_ in JOBS if not (source.is_file() if source.suffix else source.is_dir())]

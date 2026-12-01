@@ -30,6 +30,7 @@ def test_historical_crop_pattern_endpoint_is_separate_and_labeled():
     assert 'not probabilities or suitability' in body['warning']
     assert 'model_score' in body['ranked_crops'][0]
     assert 'confidence' not in body['ranked_crops'][0]
+    assert len(body['ranked_crops']) == 5
 
 def test_local_bundle_serves_ui_and_privacy_page():
     client=TestClient(app)

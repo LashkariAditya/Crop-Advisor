@@ -57,13 +57,13 @@ The table summarizes the current recorded evaluations. These are dataset-specifi
 | Task | Recorded result | Interpretation |
 |---|---|---|
 | Crop suitability | 98.18% accuracy; 0.982 macro-F1 on a 330-row test split | Benchmark classification across 22 labels. The dataset description reports augmented source records. |
-| Historical dominant-crop patterns | 56.30% accuracy; 0.406 macro-F1 on 5,524 test rows from 98 districts | 32 classes, 15 inputs, and district-disjoint evaluation. Majority-class baseline accuracy is 31.30%. Historical planting behavior is not crop suitability; years overlap across partitions. |
+| Historical dominant-crop patterns (selected compact Random Forest) | 66.57% accuracy; 0.415 macro-F1 on 5,249 class-covered test rows from 98 held-out districts | Selected using district validation (macro-F1 0.393); majority baseline accuracy is 34.44%. The 2014–2015 time-validation-selected model reached 74.40% accuracy and 0.524 macro-F1. The deployed artifact is about 21 MB. Historical adoption is not crop suitability. |
 | Soil-photo classification | 89.01% accuracy; 0.854 macro-F1 with flip averaging | Exploratory result on a 182-image split that had already been evaluated without averaging. The underlying dataset is imbalanced and has non-commercial terms. |
 | Satellite land cover | 71.31% accuracy; 0.703 macro-F1 on the official EuroSAT test split | Land-cover classification only; this model does not identify soil type. |
 | Soil-core fractions | 69.46% accuracy; 0.555 macro-F1 on grouped borehole holdouts | Separate geotechnical task, not an agricultural soil classifier. |
 | Annual yield and producer-price index | MLP test MAE is higher than persistence for both tasks | National annual trends only; not farm yield or local mandi prices. |
 
-The soil-photo score remains below 90%. Adding 3,909 CycleGAN-generated images did not improve validation results, so that candidate was not selected. The soil-photo model is excluded from the public container because the dataset is licensed for non-commercial research and education. See the model cards for class-level results and split details, and [DATA_SOURCES.md](DATA_SOURCES.md) for source and license notes.
+The historical crop-pattern experiment now compares a scratch MLP, Random Forest, and Extra Trees on identical district-held-out and chronological partitions. The district holdout is assigned by seeded shuffle without using crop labels to choose test districts. The model card reports validation and final test metrics, per-class recall/F1, majority baselines, and rare/unseen-label coverage. Its chronological test covers 2014–2015; the current crop labels end in 2015. A newer Soil Health Card-derived source was reviewed but not combined because it has no matched crop outcomes. The soil-photo score remains below 90%. Adding 3,909 CycleGAN-generated images did not improve validation results, so that candidate was not selected. The soil-photo model is excluded from the public container because the dataset is licensed for non-commercial research and education. See the model cards for class-level results and split details, and [DATA_SOURCES.md](DATA_SOURCES.md) for source and license notes.
 
 ## Data and model reproduction
 
@@ -79,14 +79,14 @@ python scripts/prepare_faostat_forecasts.py
 python scripts/train_all.py
 ```
 
-The separate district-observed crop-pattern experiment can be reproduced with:
+The separate district-observed crop-pattern model comparison can be reproduced with:
 
 ```powershell
 python scripts/download_data.py --dataset india_district_crop_observed
 python scripts/train_district_crop.py
 ```
 
-It uses 34,270 rows from 1997–2015 after excluding classes with fewer than 100 records. Its saved model and evaluation card are `models/district_crop_latest.npz` and `models/district_crop_latest_card.json`. Because its labels are district-level dominant crops and the source has no phosphorus or potassium, use `/recommend/historical-crops` only for research context. Do not interpret model scores as calibrated probabilities or suitability.
+It evaluates a randomized district-disjoint split and a chronological holdout (train through 2011, validation 2012–2013, test 2014–2015). Candidate selection uses validation macro-F1; test partitions are opened only for final reporting. Classes are selected from training labels only. The selected estimator is refit on grouped training plus validation rows and saved as `models/district_crop_latest.joblib`, with metrics and limitations in `models/district_crop_latest_card.json`. Predictions remain historical patterns, not farm-level recommendations or expert-reviewed suitability labels.
 
 The soil-photo ResNet-18 experiment is separate and uses PyTorch transfer learning:
 

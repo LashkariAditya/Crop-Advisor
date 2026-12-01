@@ -4,10 +4,10 @@ The project remains local until the teacher accepts it. No public service, domai
 
 ## Local preview of the production profile
 
-Train only the two model artifacts included in the release profile, then build the frontend:
+Train the reviewed model artifacts included in the release profile, then build the frontend:
 
 ```powershell
-python scripts/download_data.py --dataset crop_recommendation_kaggle --dataset eurosat_rgb
+python scripts/download_data.py --dataset crop_recommendation_kaggle --dataset eurosat_rgb --dataset india_district_crop_observed
 python scripts/train_public.py
 cd frontend
 npm ci
@@ -16,11 +16,12 @@ cd ..
 docker compose -f docker-compose.public.yml up --build
 ```
 
-Open http://127.0.0.1:8000. The compose file binds to loopback only. Stop it with Ctrl+C. The root `Dockerfile` builds the frontend and FastAPI API into one container and uses one same-origin URL. It packages only the crop and EuroSAT model files. Model `.npz` files are local build inputs and are excluded from Git by default.
+Open http://127.0.0.1:8000. The compose file binds to loopback only. Stop it with Ctrl+C. The root `Dockerfile` builds the frontend and FastAPI API into one container and uses one same-origin URL. It packages the crop, EuroSAT, and historical crop-pattern models. The district-pattern model and card are tracked with their CC BY 4.0 attribution; other model weights remain excluded from Git by default.
 
 ## Data and model release choices
 
 - Crop model: the Kaggle dataset page reports Apache 2.0. Keep its attribution and benchmark caveat with the model card; its high random-split score is not field validation.
+- Historical crop-pattern model: trained on the India District Crop Dataset under the upstream CC BY 4.0 attribution terms. It predicts historical district-level adoption through 2015, not farm suitability; its model card records district-disjoint and chronological evaluation.
 - EuroSAT model: land-cover classification only. Retain dataset and Copernicus attribution/terms in the source inventory.
 - Soil-photo model: excluded from the public container. Its source repository specifies CC BY-NC 4.0 and notes that source image rights may vary. Local research use must follow those terms; do not expose or redistribute its weights until rights are resolved.
 - Yield and price-index models: excluded from the public container and endpoints. They do not beat persistence and use national aggregate data; their price target is an index, not INR/kg.

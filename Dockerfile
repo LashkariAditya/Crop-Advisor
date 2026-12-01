@@ -24,6 +24,7 @@ COPY config ./config
 COPY licenses ./licenses
 COPY THIRD_PARTY_NOTICES.md ./THIRD_PARTY_NOTICES.md
 COPY models/crop_latest.npz models/crop_latest_card.json ./models/
+COPY models/district_crop_latest.joblib models/district_crop_latest_card.json ./models/
 COPY models/landcover_latest.npz models/landcover_latest_card.json ./models/
 COPY DATA_SOURCES.md ./DATA_SOURCES.md
 COPY --from=frontend-build /ui/dist ./frontend/dist
